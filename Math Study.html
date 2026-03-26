@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IGCSE Math Tutor-Level System</title>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;padding:20px}
+h1{text-align:center}
+button,select,input,textarea{padding:10px;margin:5px;border-radius:8px;border:none}
+.card{background:#1e293b;padding:20px;border-radius:12px;margin-top:20px}
+.hidden{display:none}
+.correct{color:#22c55e}
+.wrong{color:#ef4444}
+.nav button{margin:5px}
+.explanation-step{margin-left:20px; margin-bottom:5px}
+#question{white-space: pre-wrap; font-size: 1.3em; color: #fff}
+input#answer{width: 100%; margin-top: 10px; padding: 8px; border-radius: 6px;}
+</style>
+</head>
+<body>
+
+<h1>📘 IGCSE Math Tutor-Level System</h1>
+
+<div class="nav">
+<button onclick="showSection('practice')">Practice</button>
+<button onclick="showSection('test')">Exam Mode</button>
+<button onclick="showSection('self')">AI Solver</button>
+</div>
+
+<div id="practice" class="section">
+<h3>Practice Mode</h3>
+<select id="topic">
+<option value="Numbers">Numbers</option>
+<option value="Algebra">Algebra</option>
+<option value="Sequences">Sequences</option>
+<option value="Coordinate Geometry">Coordinate Geometry</option>
+<option value="Compound Interest">Compound Interest</option>
+</select>
+
+<select id="difficulty">
+<option value="Easy">Easy</option>
+<option value="Medium">Medium</option>
+<option value="Hard">Hard</option>
+</select>
+
+<button onclick="generateQuestion()">Generate</button>
+
+<div class="card hidden" id="qCard">
+<h2 id="question">Your question will appear here</h2>
+<input id="answer" placeholder="Enter your answer here"><br>
+<button onclick="checkAnswer()">Check</button>
+<button onclick="toggleSolution()">Show How To Solve</button>
+<p id="result"></p>
+<div id="solution" class="hidden"></div>
+</div>
+</div>
+
+<div id="test" class="section hidden">
+<h3>Full Exam Mode</h3>
+<input id="numQ" type="number" placeholder="No. Questions (e.g 20)">
+<button onclick="startExam()">Start Exam</button>
+<div id="examArea"></div>
+<button onclick="submitExam()">Submit Exam</button>
+<div id="examResult"></div>
+</div>
+
+<div id="self" class="section hidden">
+<h3>AI Solver (Auto Detect Topic)</h3>
+<textarea id="aiQ" placeholder="Enter your math question"></textarea><br>
+<input id="aiAnswer" placeholder="Optional: Try solving first"><br>
+<button onclick="solveAI()">Submit</button>
+<div id="aiResult"></div>
+<div id="aiExplain" class="hidden"></div>
+</div>
+
+<script>
+function showSection(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(sec).classList.remove('hidden');
+}
+
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+let currentAnswer="", solution=document.getElementById('solution'), qCard=document.getElementById('qCard');
+
+function renderMath(){if(window.MathJax){MathJax.typesetPromise();}}
+
+function generateByTopic(topic,difficulty){
+  let steps = [];
+  let question='', answer='';
+
+  if(topic==='Numbers'){
+    if(difficulty==='Easy'){
+      let a=rand(10,100),b=rand(10,100);
+      question=`Add the numbers: ${a} + ${b}`;
+      answer=a+b;
+      steps.push(`Step 1: Identify the numbers → ${a} and ${b}`);
+      steps.push(`Step 2: Add them together → ${a} + ${b}`);
+      steps.push(`Step 3: Calculate the sum → ${answer}`);
+    } else if(difficulty==='Medium'){
+      let p=rand(100,500), r=rand(5,20);
+      answer=(p*(1+r/100)).toFixed(2);
+      question=`Increase ${p} by ${r}%`;
+      steps.push(`Step 1: Convert percentage ${r}% to decimal → ${r}/100 = ${(r/100)}`);
+      steps.push(`Step 2: Add 1 → 1 + ${(r/100)} = ${(1+r/100)}`);
+      steps.push(`Step 3: Multiply by principal → ${p} × ${(1+r/100)}`);
+      steps.push(`Step 4: Calculate → ${answer}`);
+    } else if(difficulty==='Hard'){
+      let a=rand(2,9), b=rand(2,5);
+      answer=Math.pow(a,b);
+      question=`Calculate the power: ${a}^${b}`;
+      steps.push(`Step 1: Recognize exponent → ${a}^${b} means multiply ${a} by itself ${b} times`);
+      let calc='';
+      for(let i=0;i<b;i++){calc += i>0 ? ` × ${a}` : `${a}`;}
+      steps.push(`Step 2: Multiply step by step → ${calc}`);
+      steps.push(`Step 3: Calculate → ${answer}`);
+    }
+  }
+
+  else if(topic==='Compound Interest'){
+    let P=rand(100,1000);
+    let r=rand(2,10);
+    let n=rand(1,5);
+    if(difficulty==='Easy'){
+      let t=1;
+      answer=(P*Math.pow(1+r/100,t)).toFixed(2);
+      question=`Calculate the compound interest for principal ${P} at rate ${r}% for ${t} year`;
+      steps.push(`Step 1: Identify principal (P=${P}), rate (r=${r}%), time (t=${t} year)`);
+      steps.push(`Step 2: Convert rate to decimal → ${r}/100 = ${r/100}`);
+      steps.push(`Step 3: Use formula A = P(1 + r)^t → ${P} × (1 + ${r/100})^${t}`);
+      steps.push(`Step 4: Calculate → ${answer}`);
+    } else if(difficulty==='Medium'){
+      let t=rand(2,3);
+      answer=(P*Math.pow(1+r/100,t)).toFixed(2);
+      question=`Calculate the compound interest for principal ${P} at rate ${r}% for ${t} years`;
+      steps.push(`Step 1: Identify principal (P=${P}), rate (r=${r}%), time (t=${t} years)`);
+      steps.push(`Step 2: Convert rate to decimal → ${r}/100 = ${r/100}`);
+      steps.push(`Step 3: Use formula A = P(1 + r)^t → ${P} × (1 + ${r/100})^${t}`);
+      steps.push(`Step 4: Calculate → ${answer}`);
+    } else if(difficulty==='Hard'){
+      let t=rand(4,6);
+      let freq=rand(1,4); // compounding frequency per year
+      answer=(P*Math.pow(1+r/(100*freq), t*freq)).toFixed(2);
+      question=`Calculate compound interest for principal ${P} at rate ${r}% for ${t} years, compounded ${freq} times per year`;
+      steps.push(`Step 1: Identify principal P=${P}, rate r=${r}%, time t=${t} years, compounding frequency=${freq}`);
+      steps.push(`Step 2: Convert rate for frequency → ${r}/${100*freq} = ${(r/(100*freq)).toFixed(4)}`);
+      steps.push(`Step 3: Total periods → t × freq = ${t*freq}`);
+      steps.push(`Step 4: Use formula A = P(1 + r/f)^(n*f) → ${P} × (1 + ${(r/(100*freq)).toFixed(4)})^${t*freq}`);
+      steps.push(`Step 5: Calculate → ${answer}`);
+    }
+  }
+
+  let explanationHTML = `🧠 Concept: Understand the problem.<br>`;
+  steps.forEach(s => {explanationHTML += `<div class='explanation-step'>${s}</div>`});
+  explanationHTML += `<br>✅ Final Answer: \(${answer}\)`;
+
+  return {q: question, a: answer, exp: explanationHTML};
+}
+
+function generateQuestion(){
+  let topic=document.getElementById('topic').value;
+  let difficulty=document.getElementById('difficulty').value;
+  let obj=generateByTopic(topic,difficulty);
+  currentAnswer=obj.a;
+  solution.innerHTML=obj.exp;
+  document.getElementById('question').textContent=obj.q || 'No question generated';
+  qCard.classList.remove('hidden');
+  solution.classList.add('hidden');
+  document.getElementById('answer').value="";
+  document.getElementById('result').innerText="";
+  renderMath();
+}
+
+function checkAnswer(){
+  let ansVal=document.getElementById('answer').value;
+  if(ansVal==currentAnswer){
+    document.getElementById('result').innerText='✅ Correct';
+    document.getElementById('result').className='correct';
+  } else {
+    document.getElementById('result').innerText=`❌ Incorrect (Ans: ${currentAnswer})`;
+    document.getElementById('result').className='wrong';
+  }
+}
+
+function toggleSolution(){solution.classList.toggle('hidden'); renderMath();}
+</script>
+
+</body>
+</html>
